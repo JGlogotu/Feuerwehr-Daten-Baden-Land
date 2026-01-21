@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Feuerwehr App — Hydranten</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <!-- LOGIN MODAL -->
+  <div id="login-overlay" class="overlay visible">
+    <div class="card login-card">
+      <h1>Feuerwehr - Baden </h1>
+      <p class="">Bitte anmelden</p>
+      <form id="login-form">
+        <input id="email" type="email" placeholder="E-Mail" required />
+        <input id="password" type="password" placeholder="Passwort" required />
+        <button type="submit" class="btn primary">Anmelden</button>
+      </form>
+      <p class="muted small">Falls Login nicht funktioniert bitte an die zuständigen Feuerwehr wenden.</p>
+      <p class="muted small">Solte noch kein Account angelegt sein, bitte an die zuständige Feuerwehr wenden</p>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="brand">🚒 Feuerwehr Daten Bezirk-Baden</div>
+      <div class="actions">
+        <button id="btn-add-mode" class="btn" title="Hydrant hinzufügen">Hydrant hinzufügen</button>
+        <button id="btn-logout" class="btn">Logout</button>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <button id="nav-start" class="nav-btn active">Start</button>
+      <button id="nav-map" class="nav-btn">Übersicht</button>
+      <button id="nav-myff" class="nav-btn">Feuerwehren Bezirk Baden</button>
+      <button id="nav-profile" class="nav-btn">Profil</button>
+    </nav>
+
+    <main class="main">
+      <!-- START -->
+      <section id="section-start" class="section active">
+        <h2>Willkommen</h2>
+        <p class="muted">Wähle eine Funktion oben oder scrolle zur Karte.</p>
+        <div class="cards">
+          <div class="card">
+            <h3>Feuerwachen in Baden</h3>
+            <ul>
+              <li><strong>FF Baden-Stadt</strong><br/>Grabengasse 18, 2500 Baden</li>
+              <li><strong>FF Baden-Weikersdorf</strong><br/>Helenenstraße 2, 2500 Baden</li>
+              <li><strong>FF Baden-Leesdorf</strong><br/>Waltersdorfer Straße 34a, 2500 Baden</li>
+              <li><strong>BTF LK Baden</strong><br/>Rot Kreuz Gasse, 2500 Baden</li>
+            </ul>
+            <h3>Feuerwehr in Pfafstätten</h3>
+            <ul>
+              <li><strong>FF Pfafstätten</strong><br/>Josef Stadlmann-Gasse 17</li>
+            </ul>
+            <p class="small muted">Tipp: Wechsel zur Übersicht, um Hydranten zu platzieren.</p>
+          </div>
+        </div>
+      </section>
+
+         <!-- ➕➕➕ HINZUGEFÜGT: Stadtauswahl -->
+        <!--<select id="" class="city-selector">
+          <option value="Baden">Baden</option>
+          <option value="Pfafstätten">Pfafstätten</option>
+        </select>
+      -->
+
+      <!-- MAP -->
+      <section id="section-map" class="section">
+        <div id="map" class="map"></div>
+        <div id="map-legend" class="legend">
+          <div><span class="legend-marker red"></span> Feuerwehrhaus</div>
+          <div><span class="legend-marker blue-ober"></span>Oberflurhydrant</div>
+          <div><span class="legend-marker blue-unter"></span>Unterflurhydrant</div>
+        </div>
+      </section>
+
+       
+
+      <!-- MY FF -->
+      <section id="section-myff" class="section">
+        <h2>Feuerwehren Bezirk Baden</h2>
+        <div class="card">
+          <p><strong class="core">Bei Notruf bitte IMMER die 122 anrufen!</strong></p>
+          <ul>
+            <li><strong>FF Baden-Stadt</strong> — Grabengasse 18</li>
+            <div>Telefon: +43 (0)2252 89 311-0</div>
+            <div>E-Mail: office@ffbs.at</div>
+            <li><strong>FF Baden-Weikersdorf</strong> — Helenenstraße 2</li>
+            <div>Telefon: +43 (0)2252 43333</div>
+            <div>E-Mail: baden-weikersdorf@feuerwehr.gv.at</div>
+            <li><strong>FF Baden-Leesdorf</strong> — Waltersdorfer Straße 34a</li>
+            <div>Telefon: +43 (0)2252 89322</div>
+            <div>E-Mail: baden-leesdorf@feuerwehr.gv.at</div>
+            <li><strong>BTF LK Baden</strong> — Rot Kreuz Gasse</li>
+            <div>Telefon: +43 (0)2252 89322</div>
+            <div>E-Mail: lk-baden@feuerwehr.gv.at</div>
+          </ul>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="section-profile" class="section">
+        <h2>Profil</h2>
+        <div class="card">
+          <p>E-Mail: <span id="profile-email"></span></p>
+          <form id="change-password-form">
+            <input id="new-password" type="password" placeholder="Neues Passwort (min 6 Zeichen)" required />
+            <button class="btn primary" type="submit">Passwort ändern</button>
+            <p id="password-message" class="muted"></p>
+          </form>
+          <p class="small muted">Benutzerkonten müssen über die Firebase-Konsole angelegt werden.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hydrant hinzufügen / bearbeiten popup -->
+  <div id="hydrant-form" class="popup hidden">
+    <h3>Hydrant speichern</h3>
+    <form id="save-hydrant-form">
+      <label for="hydrant-name">Name (freiwillig)</label>
+      <input id="hydrant-name" type="text" placeholder="z. B. Hydrant Nähe Kirche" />
+      <label for="hydrant-type">Typ</label>
+      <select id="hydrant-type" required>
+        <option value="oberflur">Oberflur</option>
+        <option value="unterflur">Unterflur</option>
+      </select>
+      <div class="row">
+        <button id="btn-save-hydrant" class="btn primary" type="submit">Speichern</button>
+        <button id="btn-cancel-hydrant" class="btn" type="button">Abbrechen</button>
+      </div>
+    </form>
+  </div>
+
+ <!-- Copywright -->
+  <footer role="contentinfo">
+  <p aria-label="Copyright">
+    &#169; <span id="year">2026</span> Jugend an die Macht. Alle Rechte vorbehalten.
+  </p>
+  </footer>
+    <script>
+      // optional: Jahr automatisch setzen
+      document.querySelector('#year').textContent = new Date().getFullYear();
+    </script>
+
+    <!-- Skripts js -->
+  <script type="module" src="app.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</body>
+</html>
